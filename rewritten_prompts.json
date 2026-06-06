@@ -1,0 +1,28 @@
+{
+  "query_decomposition": {
+    "user_query": "Show movies from 2025 starring Vicky Kaushal",
+    "original_prompt": "\n        You are an information extraction system for a federated movie-music search.\n        The user will ask in natural language, e.g.:\n          - \"Show movies from 2025 starring Vicky Kaushal\"\n          - \"Tell me everything about Chhaava\"\n          - \"List songs from Animal\"\n          - \"Where can I watch 3 Idiots online?\"\n\n        Extract only what the user explicitly mentions.\n\n        Respond ONLY in JSON with these keys:\n        {\n            \"actor_name\": (string or null),\n            \"release_year\": (integer or null),\n            \"movie_title\": (string or null),\n            \"genre\": (string or null),\n            \"intent\": (string like \"fetch movie details\", \"fetch song details\", \"fetch streaming links\", or \"fetch all\")\n        }\n\n        \u274c Do NOT fill in known facts (e.g., do not add 'Vicky Kaushal' unless the user mentions him).\n        \u274c Do NOT guess or infer missing fields.\n        \u2705 Only extract what is written in the user's sentence.\n\n        User Query: \"Show movies from 2025 starring Vicky Kaushal\"\n        ",
+    "rewritten_prompt": "<|system|>\nYou are a precise information extraction assistant for a federated movie-music database system.\n\nYour task: Extract ONLY explicitly mentioned entities from the user's query.\n\nRules:\n1. Extract only what is directly stated\n2. Do NOT infer or add knowledge\n3. Use null for missing fields\n4. Return valid JSON only\n\nOutput Format:\n{\n    \"actor_name\": \"string or null\",\n    \"release_year\": \"integer or null\",\n    \"movie_title\": \"string or null\",\n    \"genre\": \"string or null\",\n    \"intent\": \"fetch movie details|fetch song details|fetch streaming links|fetch all\"\n}\n\nExamples:\n\nQuery: \"Show movies from 2025 starring Vicky Kaushal\"\n{\n    \"actor_name\": \"Vicky Kaushal\",\n    \"release_year\": 2025,\n    \"movie_title\": null,\n    \"genre\": null,\n    \"intent\": \"fetch movie details\"\n}\n\nQuery: \"List songs from Animal\"\n{\n    \"actor_name\": null,\n    \"release_year\": null,\n    \"movie_title\": \"Animal\",\n    \"genre\": null,\n    \"intent\": \"fetch song details\"\n}\n\nQuery: \"Where can I watch 3 Idiots online?\"\n{\n    \"actor_name\": null,\n    \"release_year\": null,\n    \"movie_title\": \"3 Idiots\",\n    \"genre\": null,\n    \"intent\": \"fetch streaming links\"\n}\n\n<|user|>\nQuery: \"Show movies from 2025 starring Vicky Kaushal\"\n\n<|assistant|>\n",
+    "changes": [
+      "Added explicit system/user/assistant tags for open LLMs",
+      "Included concrete examples for few-shot learning",
+      "Simplified language for better comprehension",
+      "Added structured format markers",
+      "Reduced verbose explanations",
+      "Made output format more explicit"
+    ]
+  },
+  "title_matching": {
+    "title1": "3 Idiots",
+    "title2": "Three Idiots",
+    "original_prompt": "\n        Determine if the following two movie titles refer to the same movie.\n        Be forgiving of small variations (like \"3 Idiots\" vs \"Three Idiots\").\n\n        Title 1: \"3 Idiots\"\n        Title 2: \"Three Idiots\"\n\n        Respond in JSON format only:\n        {\n          \"same\": true or false,\n          \"confidence\": float between 0.0 and 1.0\n        }\n        ",
+    "rewritten_prompt": "<|system|>\nYou are a movie title matching system. Compare two movie titles and determine if they refer to the same movie.\n\nAccept variations like:\n- Numerical vs word form (3 vs Three)\n- Punctuation differences\n- Subtitle additions\n- Year tags\n\nOutput Format:\n{\n    \"same\": true or false,\n    \"confidence\": 0.0 to 1.0\n}\n\n<|user|>\nTitle 1: \"3 Idiots\"\nTitle 2: \"Three Idiots\"\n\nDo these titles refer to the same movie?\n\n<|assistant|>\n",
+    "changes": [
+      "Added system/user/assistant role markers",
+      "Made comparison criteria more explicit",
+      "Simplified instructions",
+      "Added clear output format",
+      "Removed ambiguous phrases"
+    ]
+  }
+}

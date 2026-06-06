@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMusiq – Federated Movie + Music Query System</title>
+
+  <!-- TailwindCSS for design -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- JSON syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+
+  <style>
+    body {
+      background-color: #0b1221;
+      color: #cdd9e5;
+      font-family: "Inter", sans-serif;
+    }
+    .box {
+      background-color: #1b2436;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-top: 1rem;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+    textarea {
+      background-color: #1b2436;
+      color: #e2e8f0;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      width: 100%;
+      resize: vertical;
+    }
+    button {
+      background-color: #60a5fa;
+      color: white;
+      font-weight: 600;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s;
+    }
+    button:hover {
+      background-color: #3b82f6;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background-color: #0e1628;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-6">
+
+  <h1 class="text-3xl font-bold text-sky-400 mb-6 flex items-center">
+    🎬 CineMusiq – Federated Movie + Music Query System
+  </h1>
+
+  <div class="w-full max-w-4xl">
+    <textarea id="query" rows="4" placeholder="Example: Show movies from 2025 starring Vicky Kaushal"></textarea>
+    <div class="flex justify-center mt-4">
+      <button onclick="askCineMusiq()">Ask CineMusiq</button>
+    </div>
+
+    <div class="box mt-6">
+      <h2 class="text-xl font-semibold text-sky-300 mb-2">Parsed Query:</h2>
+      <pre id="parsed-query" class="language-json">Waiting for query...</pre>
+    </div>
+
+    <div class="box mt-6">
+      <h2 class="text-xl font-semibold text-sky-300 mb-2">Results:</h2>
+      <pre id="results" class="language-json">No results yet.</pre>
+    </div>
+  </div>
+
+  <script>
+    async function askCineMusiq() {
+      const query = document.getElementById("query").value.trim();
+      const parsedBox = document.getElementById("parsed-query");
+      const resultBox = document.getElementById("results");
+
+      if (!query) {
+        alert("⚠️ Please enter a query first!");
+        return;
+      }
+
+      parsedBox.textContent = "⏳ Sending query to CineMusiq...";
+      resultBox.textContent = "";
+
+      try {
+        const response = await fetch("/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ q: query }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Check if fuzzy matching needs user confirmation
+        if (data.fuzzy_match_needed) {
+          parsedBox.textContent = JSON.stringify(data.parsed || {}, null, 2);
+          Prism.highlightElement(parsedBox);
+
+          let suggestionText = `🔍 ${data.message}\n\n`;
+          suggestionText += `Original query: "${data.original_query}"\n\n`;
+          suggestionText += `Suggestions:\n`;
+          data.suggestions.forEach((sugg, idx) => {
+            suggestionText += `  ${idx + 1}. ${sugg.name} (${sugg.confidence}% match)\n`;
+          });
+          suggestionText += `\n💡 ${data.hint}`;
+
+          resultBox.textContent = suggestionText;
+          return;
+        }
+
+        // Display parsed query with fuzzy corrections
+        let parsedOutput = data.parsed || data.parsed_query || {};
+        if (data.fuzzy_corrections) {
+          parsedOutput.fuzzy_corrections = data.fuzzy_corrections;
+        }
+        parsedBox.textContent = JSON.stringify(parsedOutput, null, 2);
+        Prism.highlightElement(parsedBox);
+
+        // Display results
+        let output = {};
+        if (data.CineMusiqResult && data.CineMusiqResult.length > 0) {
+          output = data.CineMusiqResult;
+        } else if (data.results) {
+          output = data.results;
+        } else {
+          output = "⚠️ No results found or database connection issue.";
+        }
+
+        resultBox.textContent = JSON.stringify(output, null, 2);
+        Prism.highlightElement(resultBox);
+      } catch (error) {
+        console.error("❌ Error:", error);
+        resultBox.textContent = `❌ Error: ${error.message}`;
+      }
+    }
+  </script>
+</body>
+</html>

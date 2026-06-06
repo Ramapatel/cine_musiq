@@ -1,0 +1,42 @@
+# ==============================================================================
+# CineMusiq - Federated Movie & Music Database System
+# Requirements File - Updated November 27, 2025
+# ==============================================================================
+
+# --- Core Web Framework ---
+fastapi==0.115.0              # Modern web framework for building APIs
+uvicorn==0.30.3               # ASGI server for running FastAPI
+jinja2==3.1.4                 # Template engine for HTML rendering
+
+# --- Database Drivers ---
+mysql-connector-python==9.0.0  # MySQL connector for MovieDB and MusicDB
+pymongo==4.9.1                 # MongoDB driver for descriptions and ratings
+
+# --- AI/ML - Google Gemini API ---
+google-generativeai==0.7.2     # Google Gemini 2.5 Flash for query parsing and LLM features
+
+# --- Environment & Configuration ---
+python-dotenv==1.0.1           # Load environment variables from .env file
+
+# --- Data Validation ---
+pydantic==2.9.2                # Data validation and settings management
+
+# --- HTTP Client ---
+requests==2.32.3               # HTTP library for API calls
+
+# --- Fuzzy String Matching ---
+fuzzywuzzy==0.18.0             # Fuzzy string matching for spell correction
+python-Levenshtein==0.25.1     # Fast string matching (accelerates fuzzywuzzy)
+
+# ==============================================================================
+# Installation Instructions:
+# ==============================================================================
+# 1. Install all dependencies:
+#    pip install -r requirements.txt
+#
+# 2. Configure .env file with database credentials
+#
+# 3. Run the application:
+#    uvicorn app:app --reload --port 8000
+#
+# ==============================================================================

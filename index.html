@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineMusiq - Bollywood Movies & Music Search</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Poppins', sans-serif; }
+
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    padding: 2rem;
+  }
+
+  html {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .content-wrapper {
+    width: 100%;
+    max-width: 1280px;
+  }
+
+  /* Animated background elements */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: moveBackground 20s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes moveBackground {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+  }
+
+  .content-wrapper { position: relative; z-index: 1; }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 32px;
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .search-box {
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 18px 24px;
+    padding-right: 140px;
+    border-radius: 16px;
+    border: 2px solid #e5e7eb;
+    outline: none;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .search-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .search-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+
+  .search-btn:hover {
+    transform: translateY(-50%) scale(1.05);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+  }
+
+  .search-btn:active {
+    transform: translateY(-50%) scale(0.98);
+  }
+
+  .search-btn.loading {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    animation: slideIn 0.5s ease-out;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .card:hover {
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    transform: translateY(-6px);
+    border-color: rgba(102, 126, 234, 0.3);
+  }
+
+  .actor-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .actor-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1), transparent);
+    animation: rotate 10s linear infinite;
+  }
+
+  @keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .actor-card-content { position: relative; z-index: 1; }
+
+  .badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 4px;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .badge:hover {
+    transform: scale(1.05);
+  }
+
+  .example-card {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid transparent;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .example-card:hover {
+    border-color: #667eea;
+    transform: translateX(8px) scale(1.02);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+  }
+
+  .example-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-right: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .example-card:hover .example-icon {
+    transform: rotate(10deg) scale(1.1);
+  }
+
+  .loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeIn 0.6s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .history-item:hover {
+    transform: translateX(4px) scale(1.02) !important;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3) !important;
+    border-left-color: #d97706 !important;
+    background: #fffbeb !important;
+  }
+
+  .section-divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+    margin: 24px 0;
+  }
+
+  .info-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .song-item {
+    padding: 10px 16px;
+    border-left: 3px solid #ec4899;
+    background: linear-gradient(90deg, rgba(236, 72, 153, 0.05), transparent);
+    margin-bottom: 8px;
+    border-radius: 0 8px 8px 0;
+    transition: all 0.3s ease;
+  }
+
+  .song-item:hover {
+    background: linear-gradient(90deg, rgba(236, 72, 153, 0.1), transparent);
+    transform: translateX(4px);
+  }
+
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Custom scrollbar styling for Results area */
+  .scrollbar-results::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .scrollbar-results::-webkit-scrollbar-track {
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+  }
+
+  .scrollbar-results::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #667eea, #764ba2);
+    border-radius: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .scrollbar-results::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #764ba2, #667eea);
+    box-shadow: 0 0 6px rgba(102, 126, 234, 0.5);
+  }
+
+  /* Custom scrollbar styling for Recent Searches area */
+  .scrollbar-history::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-history::-webkit-scrollbar-track {
+    background: rgba(245, 158, 11, 0.15);
+    border-radius: 10px;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+  }
+
+  .scrollbar-history::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #fbbf24, #f59e0b);
+    border-radius: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+  }
+
+  .scrollbar-history::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  }
+
+  /* Generic custom scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 10px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2, #667eea);
+  }
+
+  /* Cards container with horizontal scroll */
+  #cards {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .card {
+    max-width: 100%;
+    overflow-x: auto;
+    word-wrap: break-word;
+  }
+
+  /* Ensure tables and wide content scroll horizontally */
+  .card table,
+  .card .cast-grid,
+  .card .song-list {
+    max-width: 100%;
+    overflow-x: auto;
+    display: block;
+  }
+
+  /* Filter Button Styles */
+  .filter-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 12px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .filter-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+  }
+
+  .filter-btn:active {
+    transform: translateY(-1px) scale(1.02);
+  }
+
+  .filter-btn i {
+    font-size: 18px;
+  }
+
+  /* Stat Item Styles */
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: white;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .stat-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .stat-item i {
+    font-size: 18px;
+  }
+
+  .stat-item span:nth-child(2) {
+    flex: 1;
+    color: #1f2937;
+  }
+
+  .stat-item span:nth-child(3) {
+    margin-left: auto;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 1024px) {
+    body { padding: 12px; }
+    .content-wrapper { max-width: 100%; }
+    .glass { padding: 20px; }
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 8px; }
+    .glass { padding: 16px; }
+    .search-input {
+      padding: 12px 100px 12px 16px;
+      font-size: 14px;
+      height: 48px;
+    }
+    .search-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      right: 8px;
+    }
+    .filter-btn {
+      font-size: 11px;
+      padding: 10px 8px;
+      gap: 4px;
+    }
+    .filter-btn i { font-size: 16px; }
+    .example-card { padding: 12px 14px; margin-bottom: 10px; }
+    .example-icon { width: 36px; height: 36px; font-size: 16px; }
+    .stat-item { padding: 8px 10px; font-size: 13px; }
+    .stat-item i { font-size: 16px; }
+    .card { padding: 16px; margin-bottom: 16px; }
+    h1 { font-size: 2rem !important; }
+    .text-6xl { font-size: 3rem !important; }
+    .history-item { padding: 10px !important; }
+
+    /* Mobile: Remove fixed height for better scrolling */
+    .lg\:col-span-2 { max-height: none !important; overflow-y: visible !important; }
+    .glass[style*="height"] { height: auto !important; min-height: 300px !important; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 4px; }
+    .glass { padding: 12px; margin-bottom: 12px !important; }
+    .search-box { padding: 12px; }
+    .search-input {
+      font-size: 13px;
+      padding: 10px 90px 10px 12px;
+      height: 44px;
+    }
+    .search-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      right: 6px;
+    }
+    .filter-btn {
+      font-size: 10px;
+      padding: 8px 6px;
+    }
+    .filter-btn i { font-size: 14px; }
+    .example-card { padding: 10px 12px; }
+    .example-icon { width: 32px; height: 32px; font-size: 14px; margin-right: 10px; }
+    .card { padding: 12px; }
+    h1 { font-size: 1.75rem !important; }
+    .text-6xl { font-size: 2.5rem !important; }
+    .text-9xl { font-size: 4rem !important; }
+    .info-chip { font-size: 11px; padding: 5px 10px; }
+    .stat-item { padding: 6px 8px; font-size: 12px; }
+    .grid { gap: 0.75rem !important; }
+    .empty-state h3 { font-size: 1.5rem !important; }
+    .empty-state p { font-size: 0.9rem !important; }
+    #recentSearches { min-height: auto !important; }
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 2px; }
+    .glass { padding: 10px; }
+    h1 { font-size: 1.5rem !important; }
+    .text-6xl { font-size: 2rem !important; }
+    .text-9xl { font-size: 3rem !important; }
+    p { font-size: 0.875rem !important; }
+    .search-input { font-size: 12px; height: 40px; }
+    .search-btn { font-size: 11px; }
+    .filter-btn { font-size: 9px; padding: 6px 4px; }
+    .example-card { font-size: 12px; }
+    .card { font-size: 13px; }
+    .empty-state h3 { font-size: 1.25rem !important; }
+    .empty-state p { font-size: 0.8rem !important; }
+  }
+</style>
+</head>
+<body>
+<div class="content-wrapper max-w-7xl mx-auto">
+  <!-- Header -->
+  <div class="glass text-center mb-8">
+    <div class="text-6xl md:text-7xl mb-4 animate-bounce">🎬🎵</div>
+    <h1 class="text-4xl md:text-6xl font-extrabold mb-3 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+      CineMusiq
+    </h1>
+    <p class="text-gray-600 text-base md:text-lg mb-4">AI-Powered Federated Movie & Music Query System</p>
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="info-chip" style="background:#dbeafe;color:#1e40af">
+        <i class="fas fa-database"></i> 3 Databases
+      </span>
+      <span class="info-chip" style="background:#e0e7ff;color:#4f46e5">
+        <i class="fas fa-brain"></i> AI Powered
+      </span>
+      <span class="info-chip" style="background:#dcfce7;color:#16a34a">
+        <i class="fas fa-spell-check"></i> Fuzzy Matching
+      </span>
+      <span class="info-chip" style="background:#fef3c7;color:#92400e">
+        <i class="fas fa-bolt"></i> Lightning Fast
+      </span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Sidebar Examples -->
+    <div class="lg:col-span-1">
+      <div class="glass sticky top-8">
+        <h3 class="font-bold mb-4 text-xl flex items-center gap-2">
+          <i class="fas fa-lightbulb text-yellow-500"></i>
+          <span>Try These</span>
+        </h3>
+
+        <div class="example-card" onclick="setQuery('vicky kaushal')">
+          <div class="flex items-center">
+            <div class="example-icon" style="background:#dbeafe;color:#1e40af">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-gray-800">Actor Search</div>
+              <div class="text-xs text-gray-500">vicky kaushal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-card" onclick="setQuery('rashmika chhaava movie role')">
+          <div class="flex items-center">
+            <div class="example-icon" style="background:#fef3c7;color:#92400e">
+              <i class="fas fa-user-tag"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-gray-800">Role Query</div>
+              <div class="text-xs text-gray-500">rashmika chhaava movie role</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-card" onclick="setQuery('tell me about Chhaava')">
+          <div class="flex items-center">
+            <div class="example-icon" style="background:#e0e7ff;color:#4f46e5">
+              <i class="fas fa-film"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-gray-800">Movie Details</div>
+              <div class="text-xs text-gray-500">tell me about Chhaava</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-card" onclick="setQuery('songs from Chhaava')">
+          <div class="flex items-center">
+            <div class="example-icon" style="background:#fce7f3;color:#be185d">
+              <i class="fas fa-music"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-gray-800">Song List</div>
+              <div class="text-xs text-gray-500">songs from Chhaava</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-card" onclick="setQuery('vickey')">
+          <div class="flex items-center">
+            <div class="example-icon" style="background:#dcfce7;color:#16a34a">
+              <i class="fas fa-magic"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-gray-800">Fuzzy Match</div>
+              <div class="text-xs text-gray-500">vickey (typo test)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="example-card" onclick="setQuery('all movie name awarded in 2024')">
+          <div class="flex items-center">
+            <div class="example-icon" style="background:#fef3c7;color:#f59e0b">
+              <i class="fas fa-trophy"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-gray-800">Award Winners</div>
+              <div class="text-xs text-gray-500">all movie name awarded in 2024</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Filters Section -->
+      <div class="mt-6">
+        <div class="flex items-center gap-2 mb-3">
+          <i class="fas fa-filter text-indigo-600"></i>
+          <h3 class="font-bold text-gray-800">Quick Filters</h3>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="filter-btn" onclick="setQuery('movies in 2024')" style="background:linear-gradient(135deg,#818cf8 0%,#6366f1 100%)">
+            <i class="fas fa-film"></i>
+            <span>2024 Movies</span>
+          </button>
+          <button class="filter-btn" onclick="setQuery('filmfare awards 2024')" style="background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 100%)">
+            <i class="fas fa-trophy"></i>
+            <span>Filmfare 2024</span>
+          </button>
+          <button class="filter-btn" onclick="setQuery('director awards')" style="background:linear-gradient(135deg,#a855f7 0%,#9333ea 100%)">
+            <i class="fas fa-video"></i>
+            <span>Directors</span>
+          </button>
+          <button class="filter-btn" onclick="setQuery('arijit singh songs')" style="background:linear-gradient(135deg,#ec4899 0%,#db2777 100%)">
+            <i class="fas fa-microphone"></i>
+            <span>Top Singer</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Stats Card -->
+      <div class="mt-6 p-4 rounded-lg" style="background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%);border:2px solid #0ea5e9">
+        <div class="flex items-center gap-2 mb-3">
+          <i class="fas fa-chart-line text-sky-600 text-xl"></i>
+          <h3 class="font-bold text-gray-800">System Stats</h3>
+        </div>
+        <div class="space-y-2">
+          <div class="stat-item">
+            <i class="fas fa-database text-blue-500"></i>
+            <span class="font-medium">3 Databases</span>
+            <span class="text-xs text-gray-500">MySQL + MongoDB</span>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-award text-amber-500"></i>
+            <span class="font-medium">20+ Years</span>
+            <span class="text-xs text-gray-500">Awards Data</span>
+          </div>
+          <div class="stat-item">
+            <i class="fas fa-robot text-purple-500"></i>
+            <span class="font-medium">AI Powered</span>
+            <span class="text-xs text-gray-500">Gemini 2.5 Flash</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="lg:col-span-3">
+      <!-- Search Box -->
+      <div class="glass mb-6">
+        <div class="search-box">
+          <input
+            type="text"
+            id="query"
+            class="search-input"
+            placeholder="Ask anything... e.g., 'vicky kaushal movies', 'songs from Chhaava', 'rashmika role in chhaava'"
+            onkeypress="if(event.key==='Enter') search()"
+          />
+          <button class="search-btn" onclick="search()" id="searchBtn">
+            <i class="fas fa-search"></i>
+            <span id="btnText">Search</span>
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-3 mt-3 items-center">
+          <span class="text-xs text-gray-500"><i class="fas fa-sparkles"></i> AI-Powered Search</span>
+          <span class="text-xs text-gray-400">•</span>
+          <span class="text-xs text-gray-500"><i class="fas fa-clock"></i> Real-time results</span>
+        </div>
+      </div>
+
+      <!-- Main Content Area with Recent Searches Sidebar -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" style="align-items: start;">
+        <!-- Main Container (Full Width) -->
+        <div class="lg:col-span-3 glass scrollbar-results" style="max-height: calc(100vh - 280px); overflow-y: auto;">
+
+        <!-- Results Section (inside container) -->
+        <div id="results" style="display:none;">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl md:text-3xl font-bold flex items-center gap-3">
+              <i class="fas fa-film text-purple-500"></i>
+              Results
+            </h2>
+            <span id="count" class="badge" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white"></span>
+          </div>
+          <div id="cards" class="custom-scrollbar"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty">
+        <!-- Welcome Header -->
+        <div class="text-center mb-8">
+          <div class="text-7xl mb-4 animate-bounce" style="animation-duration: 3s;">
+            🔍🎬🎵
+          </div>
+          <h3 class="text-3xl md:text-4xl font-extrabold mb-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Ready to Explore?
+          </h3>
+          <p class="text-gray-600 text-base mb-2">
+            Discover movies, actors, songs, and award winners from our extensive entertainment database
+          </p>
+        </div>
+
+        <!-- Features & Examples -->
+        <div class="space-y-6">
+            <!-- Feature Grid -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl text-center transition-transform hover:scale-105" style="background:linear-gradient(135deg,#e0e7ff 0%,#dbeafe 100%)">
+                <div class="w-12 h-12 rounded-full mx-auto mb-2 flex items-center justify-center" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+                  <i class="fas fa-database text-white text-lg"></i>
+                </div>
+                <div class="font-bold text-gray-800 text-sm mb-1">Multi-Database</div>
+                <div class="text-xs text-gray-600">MySQL + MongoDB</div>
+              </div>
+              <div class="p-4 rounded-xl text-center transition-transform hover:scale-105" style="background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%)">
+                <div class="w-12 h-12 rounded-full mx-auto mb-2 flex items-center justify-center" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
+                  <i class="fas fa-brain text-white text-lg"></i>
+                </div>
+                <div class="font-bold text-gray-800 text-sm mb-1">AI-Powered</div>
+                <div class="text-xs text-gray-600">Gemini 2.5</div>
+              </div>
+              <div class="p-4 rounded-xl text-center transition-transform hover:scale-105" style="background:linear-gradient(135deg,#fce7f3 0%,#fbcfe8 100%)">
+                <div class="w-12 h-12 rounded-full mx-auto mb-2 flex items-center justify-center" style="background:linear-gradient(135deg,#ec4899,#db2777)">
+                  <i class="fas fa-bolt text-white text-lg"></i>
+                </div>
+                <div class="font-bold text-gray-800 text-sm mb-1">Real-Time</div>
+                <div class="text-xs text-gray-600">Lightning Fast</div>
+              </div>
+            </div>
+
+            <!-- What You Can Search -->
+            <div class="p-5 rounded-xl" style="background:linear-gradient(135deg,#f3f4f6 0%,#e5e7eb 100%)">
+              <h4 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fas fa-sparkles text-purple-600"></i>
+                What You Can Search
+              </h4>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="flex items-start gap-2">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div class="text-sm">
+                    <div class="font-semibold text-gray-800">Actor Details</div>
+                    <div class="text-xs text-gray-600">Filmography & awards</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div class="text-sm">
+                    <div class="font-semibold text-gray-800">Movie Info</div>
+                    <div class="text-xs text-gray-600">Cast, songs & ratings</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div class="text-sm">
+                    <div class="font-semibold text-gray-800">Song Lists</div>
+                    <div class="text-xs text-gray-600">Soundtracks & singers</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div class="text-sm">
+                    <div class="font-semibold text-gray-800">Award Winners</div>
+                    <div class="text-xs text-gray-600">Filmfare, IIFA & more</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Start Buttons -->
+            <div>
+              <div class="text-sm font-semibold text-gray-700 mb-3">Quick Start Examples</div>
+              <div class="flex flex-wrap gap-2">
+                <button class="badge hover:scale-110 transition-transform" style="background:#e0e7ff;color:#4f46e5;padding:8px 16px" onclick="setQuery('vicky kaushal')">
+                  <i class="fas fa-user"></i> Search Actor
+                </button>
+                <button class="badge hover:scale-110 transition-transform" style="background:#fef3c7;color:#92400e;padding:8px 16px" onclick="setQuery('tell me about Chhaava')">
+                  <i class="fas fa-film"></i> Movie Info
+                </button>
+                <button class="badge hover:scale-110 transition-transform" style="background:#fce7f3;color:#be185d;padding:8px 16px" onclick="setQuery('songs from Chhaava')">
+                  <i class="fas fa-music"></i> Find Songs
+                </button>
+                <button class="badge hover:scale-110 transition-transform" style="background:#dcfce7;color:#16a34a;padding:8px 16px" onclick="setQuery('filmfare awards 2024')">
+                  <i class="fas fa-trophy"></i> Awards
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Right: Recent Searches (Full Width when visible) -->
+        <div id="recentSearchesContainer" class="lg:col-span-3">
+          <div class="glass p-5" style="background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);border:2px solid #f59e0b;height:300px;display:flex;flex-direction:column;">
+            <div class="flex items-center gap-2 mb-4">
+              <i class="fas fa-history text-amber-700 text-xl"></i>
+              <h4 class="font-bold text-gray-800 flex-1">Recent Searches</h4>
+              <button id="clearHistoryBtn" onclick="clearHistory()" class="text-xs text-red-600 hover:text-red-800 transition-colors font-semibold" style="display:none">
+                <i class="fas fa-trash"></i> Clear
+              </button>
+            </div>
+            <div id="recentSearches" class="space-y-2 flex-1" style="overflow:hidden;padding-right:8px">
+              <!-- Content will be dynamically loaded -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Search History Management
+let searchHistory = JSON.parse(localStorage.getItem('searchHistory')) || [];
+let searchResults = JSON.parse(localStorage.getItem('searchResults')) || {};
+
+function setQuery(text) {
+  const input = document.getElementById('query');
+  input.value = text;
+  input.focus();
+  // Add a subtle animation
+  input.style.transform = 'scale(1.02)';
+  setTimeout(() => { input.style.transform = 'scale(1)'; }, 200);
+}
+
+function addToHistory(query, data) {
+  // Remove duplicate if exists
+  searchHistory = searchHistory.filter(item => item.query !== query);
+
+  // Add to beginning with timestamp
+  const historyItem = {
+    query: query,
+    timestamp: new Date().toISOString(),
+    resultCount: (data.CineMusiqResult || []).length,
+    intent: data.parsed?.intent || 'unknown'
+  };
+
+  searchHistory.unshift(historyItem);
+
+  // Keep only last 50 searches
+  searchHistory = searchHistory.slice(0, 50);
+
+  // Store results separately
+  searchResults[query] = data;
+
+  // Save to localStorage
+  localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+  localStorage.setItem('searchResults', JSON.stringify(searchResults));
+
+  updateHistoryDisplay();
+}
+
+function updateHistoryDisplay() {
+  const container = document.getElementById('recentSearches');
+  const clearBtn = document.getElementById('clearHistoryBtn');
+
+  if (searchHistory.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-6 text-amber-700">
+        <i class="fas fa-clock text-5xl mb-3 opacity-50"></i>
+        <p class="font-semibold mb-1">No recent searches yet</p>
+        <p class="text-sm opacity-75 mb-6">Your search history will appear here</p>
+      </div>
+      <div class="space-y-3">
+        <div class="p-3 rounded-lg" style="background:rgba(255,255,255,0.6)">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fas fa-lightbulb text-amber-600"></i>
+            <div class="font-semibold text-gray-800 text-sm">Try These Searches</div>
+          </div>
+          <div class="space-y-2 text-xs text-gray-700">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-chevron-right text-amber-500 text-xs"></i>
+              <span>"vicky kaushal movies"</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fas fa-chevron-right text-amber-500 text-xs"></i>
+              <span>"songs from Chhaava"</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fas fa-chevron-right text-amber-500 text-xs"></i>
+              <span>"filmfare awards 2024"</span>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg" style="background:rgba(255,255,255,0.6)">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fas fa-star text-amber-600"></i>
+            <div class="font-semibold text-gray-800 text-sm">Features</div>
+          </div>
+          <div class="space-y-2 text-xs text-gray-700">
+            <div class="flex items-center gap-2">
+              <i class="fas fa-check text-green-600 text-xs"></i>
+              <span>Auto-saves your searches</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fas fa-check text-green-600 text-xs"></i>
+              <span>Instant result replay</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fas fa-check text-green-600 text-xs"></i>
+              <span>Keeps last 50 queries</span>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg" style="background:rgba(255,255,255,0.6)">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fas fa-info-circle text-amber-600"></i>
+            <div class="font-semibold text-gray-800 text-sm">How It Works</div>
+          </div>
+          <div class="text-xs text-gray-700 leading-relaxed">
+            Click any previous search to instantly view results again without re-querying the database.
+          </div>
+        </div>
+      </div>
+    `;
+    clearBtn.style.display = 'none';
+    return;
+  }
+
+  clearBtn.style.display = 'block';
+
+  const getIcon = (intent) => {
+    switch(intent) {
+      case 'fetch_actor_info': return 'fa-user';
+      case 'fetch_movies': return 'fa-film';
+      case 'fetch_songs': return 'fa-music';
+      case 'fetch_awards': return 'fa-trophy';
+      case 'fetch_award_providers': return 'fa-award';
+      default: return 'fa-search';
+    }
+  };
+
+  const getTimeAgo = (timestamp) => {
+    const diff = Date.now() - new Date(timestamp).getTime();
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    return `${days}d ago`;
+  };
+
+  container.innerHTML = searchHistory.map((item, index) => `
+    <div class="history-item p-3 rounded-lg cursor-pointer transition-all duration-200"
+         style="background:white; border-left:3px solid #f59e0b; box-shadow:0 2px 4px rgba(245,158,11,0.1);animation:slideIn 0.3s ease-out ${index * 0.05}s both"
+         onclick="replaySearch('${item.query.replace(/'/g, "\\'")}')">
+      <div class="flex items-start gap-2">
+        <i class="fas ${getIcon(item.intent)} text-amber-600 mt-1"></i>
+        <div class="flex-1 min-w-0">
+          <div class="font-semibold text-gray-800 text-sm truncate">${item.query}</div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-xs text-gray-600">${getTimeAgo(item.timestamp)}</span>
+            <span class="text-xs text-gray-400">•</span>
+            <span class="text-xs font-semibold text-green-600">${item.resultCount} results</span>
+          </div>
+        </div>
+        <i class="fas fa-chevron-right text-amber-400 text-xs"></i>
+      </div>
+    </div>
+  `).join('');
+}
+
+function replaySearch(query) {
+  const data = searchResults[query];
+  if (data) {
+    document.getElementById('query').value = query;
+    displayResults(data);
+  } else {
+    // If results not in cache, search again
+    document.getElementById('query').value = query;
+    search();
+  }
+}
+
+function clearHistory() {
+  if (confirm('Are you sure you want to clear your search history?')) {
+    searchHistory = [];
+    searchResults = {};
+    localStorage.removeItem('searchHistory');
+    localStorage.removeItem('searchResults');
+    updateHistoryDisplay();
+    showNotification('Search history cleared', 'success');
+  }
+}
+
+async function search() {
+  const query = document.getElementById('query').value.trim();
+  if (!query) {
+    showNotification('Please enter a search query', 'warning');
+    return;
+  }
+
+  const btn = document.getElementById('searchBtn');
+  const btnText = document.getElementById('btnText');
+
+  // Show loading state
+  btn.classList.add('loading');
+  btnText.innerHTML = '<span class="loading-spinner"></span>';
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('recentSearchesContainer').style.display = 'none';
+
+  try {
+    // Always use chat endpoint for AI-powered answers
+    const response = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: query })
+    });
+
+    const data = await response.json();
+    addToHistory(query, data);
+    displayResults(data);
+  } catch (error) {
+    showNotification('Error: ' + error.message, 'error');
+    document.getElementById('empty').style.display = 'block';
+  } finally {
+    btn.classList.remove('loading');
+    btnText.textContent = 'Search';
+  }
+}
+
+// Initialize history on page load
+document.addEventListener('DOMContentLoaded', () => {
+  updateHistoryDisplay();
+});
+
+function displayMultiGenreResults(actors, data) {
+  const container = document.getElementById('cards');
+  const genres = data.genres_searched || [];
+
+  // Display summary message
+  if (data.message) {
+    container.innerHTML += `
+      <div class="card" style="background: linear-gradient(135deg, #e0e7ff 0%, #dbeafe 100%); border-left: 5px solid #667eea;">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+            <i class="fas fa-users text-white text-xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold" style="color: #4f46e5;">${data.message}</h3>
+        </div>
+      </div>
+    `;
+  }
+
+  // Display each actor
+  actors.forEach((actor, index) => {
+    let html = `
+      <div class="card" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); border: 2px solid #667eea;">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+              <i class="fas fa-user text-white text-xl"></i>
+            </div>
+            <div>
+              <h3 class="text-2xl font-bold text-gray-800">${actor.actor_name}</h3>
+              ${actor.total_movies ? `<p class="text-sm text-gray-600">Worked in ${actor.total_movies} movies</p>` : ''}
+            </div>
+          </div>
+          <span class="badge" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+            ${index + 1}
+          </span>
+        </div>
+    `;
+
+    // Display biography if available
+    if (actor.biography) {
+      html += `
+        <div class="mb-4 p-4 rounded-lg" style="background: linear-gradient(135deg, rgba(167, 139, 250, 0.1), rgba(236, 72, 153, 0.1)); border-left: 4px solid #a855f7;">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fas fa-info-circle text-purple-600"></i>
+            <h4 class="font-bold text-gray-800">Biography</h4>
+          </div>
+          <p class="text-sm text-gray-700 leading-relaxed">${actor.biography}</p>
+      `;
+
+      if (actor.date_of_birth) {
+        html += `<p class="text-xs text-gray-500 mt-2"><i class="fas fa-calendar"></i> Born: ${actor.date_of_birth}</p>`;
+      }
+      if (actor.place_of_birth) {
+        html += `<p class="text-xs text-gray-500"><i class="fas fa-map-marker-alt"></i> ${actor.place_of_birth}</p>`;
+      }
+
+      html += `</div>`;
+    }
+
+    // Display movies by genre (only if movies data exists)
+    if (actor.movies_by_genre) {
+      html += `<div class="mb-4">`;
+
+      genres.forEach((genre, genreIdx) => {
+        const movies = actor.movies_by_genre[genre] || [];
+        const genreColors = [
+          { bg: '#fef3c7', border: '#f59e0b', text: '#92400e' },
+          { bg: '#fce7f3', border: '#ec4899', text: '#be185d' },
+          { bg: '#dbeafe', border: '#3b82f6', text: '#1e40af' },
+          { bg: '#d1fae5', border: '#10b981', text: '#065f46' }
+        ];
+        const color = genreColors[genreIdx % genreColors.length];
+
+        html += `
+          <div class="mb-3 p-4 rounded-lg" style="background: ${color.bg}; border-left: 4px solid ${color.border};">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold" style="color: ${color.text};">
+                <i class="fas fa-film"></i> ${genre.charAt(0).toUpperCase() + genre.slice(1)} Movies (${movies.length})
+              </h4>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${movies.map(movie => `
+                <span class="px-3 py-1 rounded-full text-sm font-semibold" style="background: rgba(255,255,255,0.7); color: ${color.text};">
+                  ${movie}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+    container.innerHTML += html;
+  });
+}
+
+// Display movie cards in grid layout
+function displayMovieCards(movies, container) {
+  container.innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+      ${movies.map(movie => `
+        <div class="card" style="
+          background: linear-gradient(135deg, #ffffff 0%, #faf5ff 100%);
+          border-radius: 16px;
+          border-left: 5px solid #8b5cf6;
+          box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+          transition: transform 0.2s, box-shadow 0.2s;
+          cursor: pointer;
+        " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 8px 20px rgba(139, 92, 246, 0.25)'" onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 12px rgba(139, 92, 246, 0.15)'">
+
+          <div style="padding: 20px;">
+            <h3 style="color: #7c3aed; font-size: 20px; font-weight: 700; margin: 0 0 8px 0;">
+              <i class="fas fa-film" style="margin-right: 8px;"></i>${movie.title}
+            </h3>
+            ${movie.year || movie.genre ? `
+              <div style="color: #6b7280; font-size: 13px; margin-bottom: 16px;">
+                ${movie.year ? `<i class="fas fa-calendar"></i> ${movie.year}` : ''}
+                ${movie.genre ? `<span style="margin-left: 12px;"><i class="fas fa-tag"></i> ${movie.genre}</span>` : ''}
+              </div>
+            ` : ''}
+
+            ${movie.director ? `
+              <div style="margin: 12px 0; padding: 10px; background: white; border-radius: 8px; font-size: 14px;">
+                <strong style="color: #7c3aed;"><i class="fas fa-user-tie"></i> Director:</strong> ${movie.director}
+              </div>
+            ` : ''}
+
+            ${movie.cast && movie.cast.length > 0 ? `
+              <div style="margin: 12px 0; padding: 10px; background: white; border-radius: 8px; font-size: 14px;">
+                <strong style="color: #7c3aed;"><i class="fas fa-users"></i> Cast:</strong> ${movie.cast.join(', ')}
+              </div>
+            ` : ''}
+
+            ${movie.plot ? `
+              <div style="margin: 12px 0; padding: 12px; background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%); border-left: 3px solid #c4b5fd; border-radius: 8px;">
+                <div style="font-size: 14px; line-height: 1.6; color: #374151;">${movie.plot}</div>
+              </div>
+            ` : ''}
+
+            ${movie.songs && movie.songs.length > 0 ? `
+              <div style="margin: 12px 0;">
+                <strong style="color: #7c3aed; font-size: 13px;"><i class="fas fa-music"></i> Popular Songs:</strong>
+                <div style="margin-top: 8px;">
+                  ${movie.songs.map(song => `
+                    <span style="display: inline-block; background: white; padding: 6px 12px; border-radius: 20px; margin: 4px; font-size: 12px; border: 1px solid #e9d5ff;">
+                      <i class="fas fa-headphones" style="color: #8b5cf6;"></i> ${song}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${movie.awards && movie.awards.length > 0 ? `
+              <div style="margin: 12px 0; padding: 10px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 8px; border-left: 3px solid #f59e0b;">
+                <strong style="color: #78350f; font-size: 13px;"><i class="fas fa-trophy"></i> Awards:</strong>
+                <div style="font-size: 12px; color: #78350f; margin-top: 6px;">
+                  ${movie.awards.join(' • ')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// Display actor cards
+function displayActorCards(actors, container) {
+  container.innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+      ${actors.map(actor => `
+        <div class="card" style="
+          background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+          border-radius: 16px;
+          border-left: 5px solid #10b981;
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+          transition: transform 0.2s;
+        " onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+
+          <div style="padding: 20px;">
+            <h3 style="color: #059669; font-size: 20px; font-weight: 700; margin: 0 0 8px 0;">
+              <i class="fas fa-star" style="margin-right: 8px;"></i>${actor.name}
+            </h3>
+
+            ${actor.debut ? `
+              <div style="color: #6b7280; font-size: 13px; margin-bottom: 12px;">
+                <i class="fas fa-play-circle"></i> Debut: ${actor.debut}
+              </div>
+            ` : ''}
+
+            ${actor.bio ? `
+              <div style="margin: 12px 0; padding: 12px; background: white; border-left: 3px solid #a7f3d0; border-radius: 8px; font-size: 14px; line-height: 1.6; color: #374151;">
+                ${actor.bio}
+              </div>
+            ` : ''}
+
+            ${actor.notable_movies && actor.notable_movies.length > 0 ? `
+              <div style="margin: 12px 0;">
+                <strong style="color: #059669; font-size: 13px;"><i class="fas fa-film"></i> Notable Movies:</strong>
+                <div style="margin: 8px 0 0 0;">
+                  ${actor.notable_movies.map(movie => {
+                    // Handle both string and object format
+                    if (typeof movie === 'string') {
+                      return `<div style="margin: 8px 0; padding: 10px; background: white; border-left: 3px solid #10b981; border-radius: 6px; font-size: 13px; color: #374151;">
+                        <div style="font-weight: 600; color: #059669;"><i class="fas fa-film" style="margin-right: 6px;"></i>${movie}</div>
+                      </div>`;
+                    } else {
+                      // Movie is an object with title, year, description, awards, etc.
+                      return `<div style="margin: 8px 0; padding: 12px; background: white; border-left: 3px solid #10b981; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <div style="font-weight: 700; color: #059669; font-size: 14px; margin-bottom: 6px;">
+                          <i class="fas fa-film" style="margin-right: 6px;"></i>${movie.title || 'Untitled'}
+                          ${movie.year ? `<span style="color: #6b7280; font-weight: 400; font-size: 12px; margin-left: 6px;">(${movie.year})</span>` : ''}
+                        </div>
+                        ${movie.description ? `<div style="color: #4b5563; font-size: 12px; line-height: 1.5; margin-bottom: 8px;">${movie.description}</div>` : ''}
+                        ${movie.role ? `<div style="color: #7c3aed; font-size: 12px; margin-bottom: 6px;"><i class="fas fa-user-tag" style="margin-right: 4px;"></i><strong>Role:</strong> ${movie.role}</div>` : ''}
+                        ${movie.awards && movie.awards.length > 0 ? `
+                          <div style="margin-top: 8px; padding: 8px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 6px;">
+                            <div style="color: #78350f; font-size: 11px; font-weight: 600; margin-bottom: 4px;"><i class="fas fa-trophy"></i> Awards:</div>
+                            <div style="color: #92400e; font-size: 11px;">${movie.awards.join(' • ')}</div>
+                          </div>
+                        ` : ''}
+                      </div>`;
+                    }
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${actor.awards && actor.awards.length > 0 ? `
+              <div style="margin: 12px 0; padding: 10px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 8px;">
+                <strong style="color: #78350f; font-size: 13px;"><i class="fas fa-trophy"></i> Awards:</strong>
+                <div style="margin-top: 8px;">
+                  ${actor.awards.map(award => {
+                    // Handle both string and object format
+                    if (typeof award === 'string') {
+                      return `<div style="font-size: 12px; color: #78350f; margin: 4px 0;">${award}</div>`;
+                    } else {
+                      // Award is an object with award_name, year, movie, category
+                      return `<div style="margin: 8px 0; padding: 10px; background: white; border-radius: 6px; border-left: 3px solid #f59e0b;">
+                        <div style="font-weight: 700; color: #78350f; font-size: 13px; margin-bottom: 4px;">
+                          <i class="fas fa-trophy" style="margin-right: 6px; color: #f59e0b;"></i>${award.award_name || 'Award'}
+                          ${award.year ? `<span style="color: #6b7280; font-weight: 400; font-size: 12px; margin-left: 6px;">(${award.year})</span>` : ''}
+                        </div>
+                        ${award.category ? `<div style="color: #6b7280; font-size: 11px; margin-bottom: 4px;"><i class="fas fa-award" style="margin-right: 4px;"></i>${award.category}</div>` : ''}
+                        ${award.movie ? `<div style="color: #059669; font-size: 11px;"><i class="fas fa-film" style="margin-right: 4px;"></i>${award.movie}</div>` : ''}
+                      </div>`;
+                    }
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${actor.songs && actor.songs.length > 0 ? `
+              <div style="margin: 12px 0; padding: 10px; background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); border-radius: 8px;">
+                <strong style="color: #be185d; font-size: 13px;"><i class="fas fa-music"></i> Songs (${actor.songs.length}):</strong>
+                <div style="margin-top: 8px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                  ${actor.songs.map(song => {
+                    const songName = typeof song === 'string' ? song : song.song_title || song;
+                    return `
+                      <div style="margin-bottom: 6px; padding: 8px 12px; background: white; border-left: 3px solid #ec4899; border-radius: 6px; font-size: 12px; color: #374151; box-shadow: 0 1px 3px rgba(0,0,0,0.05); word-wrap: break-word; overflow-wrap: break-word;">
+                        <i class="fas fa-headphones" style="color: #ec4899; margin-right: 6px;"></i>${songName}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// Display singer cards
+function displaySingerCards(singers, container) {
+  container.innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+      ${singers.map(singer => `
+        <div class="card" style="
+          background: linear-gradient(135deg, #ffffff 0%, #fef3c7 100%);
+          border-radius: 16px;
+          border-left: 5px solid #f59e0b;
+          box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+          transition: transform 0.2s;
+        " onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+
+          <div style="padding: 20px;">
+            <h3 style="color: #d97706; font-size: 20px; font-weight: 700; margin: 0 0 8px 0;">
+              <i class="fas fa-microphone" style="margin-right: 8px;"></i>${singer.name}
+            </h3>
+
+            ${singer.active_years ? `
+              <div style="color: #6b7280; font-size: 13px; margin-bottom: 12px;">
+                <i class="fas fa-calendar-alt"></i> Active: ${singer.active_years}
+              </div>
+            ` : ''}
+
+            ${singer.bio ? `
+              <div style="margin: 12px 0; padding: 12px; background: white; border-left: 3px solid #fde68a; border-radius: 8px; font-size: 14px; line-height: 1.6; color: #374151;">
+                ${singer.bio}
+              </div>
+            ` : ''}
+
+            ${singer.famous_songs && singer.famous_songs.length > 0 ? `
+              <div style="margin: 12px 0;">
+                <strong style="color: #d97706; font-size: 13px;"><i class="fas fa-music"></i> Famous Songs:</strong>
+                <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+                  ${singer.famous_songs.map(song => `
+                    <li style="margin: 6px 0; font-size: 13px; color: #374151;">${song}</li>
+                  `).join('')}
+                </ul>
+              </div>
+            ` : ''}
+
+            ${singer.awards && singer.awards.length > 0 ? `
+              <div style="margin: 12px 0; padding: 10px; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-radius: 8px;">
+                <strong style="color: #065f46; font-size: 13px;"><i class="fas fa-trophy"></i> Awards:</strong>
+                <div style="font-size: 12px; color: #065f46; margin-top: 6px;">
+                  ${singer.awards.join(' • ')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${singer.movies && singer.movies.length > 0 ? `
+              <div style="margin: 12px 0;">
+                <strong style="color: #d97706; font-size: 13px;">
+                  <i class="fas fa-film"></i> Movies with Context:
+                </strong>
+                ${singer.movies.map(movie => `
+                  <div style="margin-top: 10px; padding: 12px; background: white; border-left: 4px solid #f59e0b; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <div style="font-weight: 700; color: #92400e; font-size: 14px; margin-bottom: 6px;">
+                      🎬 ${movie.title}
+                    </div>
+                    ${movie.actor ? `
+                      <div style="color: #6b7280; font-size: 12px; margin-bottom: 6px;">
+                        <i class="fas fa-user"></i> Actor: ${movie.actor}
+                      </div>
+                    ` : ''}
+                    ${movie.description ? `
+                      <div style="color: #374151; font-size: 12px; line-height: 1.5; margin-bottom: 6px; padding: 8px; background: #fef3c7; border-radius: 4px;">
+                        📝 ${movie.description}
+                      </div>
+                    ` : ''}
+                    ${movie.awards && movie.awards.length > 0 ? `
+                      <div style="font-size: 11px; color: #065f46; margin-top: 6px;">
+                        🏆 ${movie.awards.join(' • ')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// Display award cards
+function displayAwardCards(awards, container) {
+  container.innerHTML = `
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+      ${awards.map(award => `
+        <div class="card" style="
+          background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+          border-radius: 16px;
+          border-left: 5px solid #f59e0b;
+          box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+          padding: 20px;
+        ">
+          <h3 style="color: #d97706; font-size: 18px; font-weight: 700; margin: 0 0 12px 0;">
+            <i class="fas fa-trophy" style="margin-right: 8px;"></i>${award.award_name}
+          </h3>
+
+          <div style="background: white; padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+            <div style="color: #374151; font-size: 14px;"><strong>Winner:</strong> ${award.winner}</div>
+            ${award.movie ? `<div style="color: #6b7280; font-size: 13px; margin-top: 4px;"><i class="fas fa-film"></i> ${award.movie}</div>` : ''}
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            ${award.year ? `<span style="background: white; padding: 6px 12px; border-radius: 20px; font-size: 12px;"><i class="fas fa-calendar"></i> ${award.year}</span>` : ''}
+            ${award.category ? `<span style="background: white; padding: 6px 12px; border-radius: 20px; font-size: 12px;"><i class="fas fa-tag"></i> ${award.category}</span>` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// Generic display for other types
+function displayGenericCards(items, container) {
+  displayMovieCards(items, container); // Default to movie card style
+}
+
+// Format Gemini answer with beautiful cards and structured layout
+function formatGeminiAnswer(answer) {
+  if (!answer) return '';
+
+  let formatted = answer;
+
+  // Convert markdown-style bold **text** to styled headings
+  formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong style="color: #7c3aed; font-weight: 700;">$1</strong>');
+
+  // Split into lines for processing
+  const lines = formatted.split('\n');
+  let result = [];
+  let inList = false;
+  let currentSection = '';
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    // Check if this is a numbered header (1., 2., etc.)
+    if (/^\d+\.\s+\*\*/.test(trimmed) || /^\d+\.\s+<strong/.test(trimmed)) {
+      // Close any open list
+      if (inList) {
+        result.push('</ul></div>');
+        inList = false;
+      }
+
+      // Create a new section card
+      const sectionContent = trimmed.replace(/^\d+\.\s+/, '');
+      result.push(`
+        <div style="
+          margin: 20px 0;
+          padding: 20px;
+          background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+          border-radius: 12px;
+          border-left: 4px solid #8b5cf6;
+          box-shadow: 0 2px 8px rgba(139, 92, 246, 0.1);
+        ">
+          <div style="font-size: 18px; margin-bottom: 12px;">
+            ${sectionContent}
+          </div>
+      `);
+      currentSection = 'open';
+    }
+    // Check if line is a bullet point
+    else if (trimmed.startsWith('-') || trimmed.startsWith('•') || trimmed.startsWith('*')) {
+      if (!inList) {
+        result.push('<ul style="margin: 10px 0 10px 20px; list-style-type: none;">');
+        inList = true;
+      }
+      const content = trimmed.substring(1).trim();
+
+      // Style the bullet point
+      result.push(`
+        <li style="
+          margin: 10px 0;
+          padding: 12px;
+          background: white;
+          border-radius: 8px;
+          border-left: 3px solid #c4b5fd;
+          line-height: 1.6;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        ">
+          <i class="fas fa-chevron-right" style="color: #8b5cf6; margin-right: 8px; font-size: 12px;"></i>
+          ${content}
+        </li>
+      `);
+    }
+    // Empty line - section break
+    else if (trimmed === '') {
+      if (inList) {
+        result.push('</ul>');
+        inList = false;
+      }
+      if (currentSection === 'open') {
+        result.push('</div>');
+        currentSection = '';
+      }
+    }
+    // Regular paragraph text
+    else if (trimmed.length > 0) {
+      if (inList) {
+        result.push('</ul>');
+        inList = false;
+      }
+
+      // Check if this looks like a heading (short, ends with colon, or all caps)
+      if (trimmed.length < 60 && (trimmed.endsWith(':') || trimmed === trimmed.toUpperCase())) {
+        result.push(`
+          <div style="
+            font-size: 17px;
+            font-weight: 700;
+            color: #6d28d9;
+            margin: 20px 0 10px 0;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e9d5ff;
+          ">
+            ${trimmed}
+          </div>
+        `);
+      } else {
+        result.push(`<p style="margin: 12px 0; line-height: 1.7;">${trimmed}</p>`);
+      }
+    }
+  }
+
+  // Close any remaining open tags
+  if (inList) {
+    result.push('</ul>');
+  }
+  if (currentSection === 'open') {
+    result.push('</div>');
+  }
+
+  return result.join('\n');
+}
+
+function displayResults(data) {
+  const results = data.CineMusiqResult || [];
+  const actorInfo = data.actor_info;
+  const intent = data.parsed?.intent;
+  const isAwardQuery = intent === 'fetch_awards' || intent === 'fetch_award_providers';
+  const isMultiGenreQuery = intent === 'fetch_actors_multi_genre';
+  const moviesWithAwards = data.movies_with_awards || [];
+  const totalMovies = data.total_movies || 0;
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('recentSearchesContainer').style.display = 'block';
+
+  const container = document.getElementById('cards');
+  container.innerHTML = '';
+
+  // Handle error responses (e.g., non-Bollywood queries)
+  if (data.mode === 'structured' && data.type === 'error') {
+    document.getElementById('count').textContent = 'Restriction';
+    container.innerHTML = `
+      <div class="card" style="
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        border-left: 5px solid #dc2626;
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+      ">
+        <div style="padding: 24px; text-align: center;">
+          <div style="font-size: 48px; margin-bottom: 16px;">🎬</div>
+          <h3 style="color: #dc2626; font-size: 20px; font-weight: 700; margin-bottom: 12px;">
+            Bollywood Cinema Only
+          </h3>
+          <p style="color: #991b1b; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
+            ${data.message || 'This system exclusively supports Bollywood/Hindi cinema.'}
+          </p>
+          <div style="background: white; padding: 16px; border-radius: 8px; margin-top: 16px;">
+            <p style="color: #4b5563; font-size: 13px; margin-bottom: 8px;">
+              <strong>Try asking about:</strong>
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+              <span class="badge" style="background: #dcfce7; color: #166534;">Bollywood Movies</span>
+              <span class="badge" style="background: #fef3c7; color: #92400e;">Hindi Songs</span>
+              <span class="badge" style="background: #dbeafe; color: #1e40af;">Indian Actors</span>
+              <span class="badge" style="background: #fce7f3; color: #9f1239;">Playback Singers</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Handle structured data from Gemini (card-based layout)
+  if (data.mode === 'structured' && data.items) {
+    document.getElementById('count').textContent = data.count + ' Found';
+
+    // Display based on type
+    if (data.type === 'movies') {
+      displayMovieCards(data.items, container);
+    } else if (data.type === 'actors') {
+      displayActorCards(data.items, container);
+    } else if (data.type === 'singers') {
+      displaySingerCards(data.items, container);
+    } else if (data.type === 'awards') {
+      displayAwardCards(data.items, container);
+    } else {
+      displayGenericCards(data.items, container);
+    }
+    return;
+  }
+
+  // Handle AI-powered text answers (fallback)
+  if (data.gemini_answer) {
+    const answerLines = data.gemini_answer.split('\n').filter(line => line.trim().startsWith('-') || line.trim().startsWith('•'));
+    const resultCount = answerLines.length > 0 ? answerLines.length : 1;
+
+    document.getElementById('count').textContent = resultCount + ' Found';
+
+    container.innerHTML = `
+      <div class="card" style="
+        background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+        border-left: 5px solid #8b5cf6;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+      ">
+        <div style="
+          background: white;
+          padding: 24px;
+          border-radius: 12px;
+          line-height: 1.9;
+          color: #1f2937;
+          font-size: 15px;
+        ">
+          ${formatGeminiAnswer(data.gemini_answer)}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Update count text based on query type
+  if (isAwardQuery && totalMovies > 0) {
+    document.getElementById('count').textContent = `${results.length} Awards in ${totalMovies} Movies`;
+  } else if (isMultiGenreQuery) {
+    const genresText = data.genres_searched ? data.genres_searched.join(' & ') : '';
+    document.getElementById('count').textContent = `${results.length} Actors in ${genresText}`;
+  } else {
+    document.getElementById('count').textContent = results.length + ' Found';
+  }
+
+  // Display corrected query message if available
+  if (data.corrected_query) {
+    container.innerHTML += `
+      <div class="mb-4 p-4 rounded-lg" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-left: 4px solid #3b82f6;">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-spell-check text-blue-600"></i>
+          <span class="font-semibold text-gray-800">Corrected Query:</span>
+        </div>
+        <p class="text-sm text-gray-700 mt-1">${data.corrected_query}</p>
+      </div>
+    `;
+  }
+
+  // Handle multi-genre actor query
+  if (isMultiGenreQuery) {
+    displayMultiGenreResults(results, data);
+    return;
+  }
+
+  // Show movie summary card for award queries
+  if (isAwardQuery && moviesWithAwards.length > 0) {
+    const movieSummaryCard = `
+      <div class="card" style="
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-left: 5px solid #f59e0b;
+        box-shadow: 0 8px 16px -4px rgba(245, 158, 11, 0.3);
+        margin-bottom: 24px;
+      ">
+        <div class="flex items-start gap-4 mb-4">
+          <div class="flex-shrink-0 w-16 h-16 rounded-full flex items-center justify-center"
+               style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 4px 8px rgba(0,0,0,0.1)">
+            <i class="fas fa-film text-white text-2xl"></i>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-2xl md:text-3xl font-bold mb-1" style="color:#92400e">
+              🎬 Movies That Won Awards
+            </h3>
+            <p class="text-sm text-gray-600 mb-3">
+              ${moviesWithAwards.length} ${moviesWithAwards.length === 1 ? 'movie' : 'movies'} received awards
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          ${moviesWithAwards.map((movie, idx) => `
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm transition-all duration-200"
+                  style="
+                    background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+                    color: #92400e;
+                    border: 2px solid #f59e0b;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                    animation: fadeInUp 0.5s ease-out ${idx * 0.1}s both;
+                  "
+                  onmouseover="this.style.transform='translateY(-2px) scale(1.05)'; this.style.boxShadow='0 4px 8px rgba(245,158,11,0.3)'"
+                  onmouseout="this.style.transform='translateY(0) scale(1)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.05)'">
+              <i class="fas fa-trophy" style="color:#f59e0b"></i>
+              <span>${movie}</span>
+            </span>
+          `).join('')}
+        </div>
+      </div>
+      <style>
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      </style>
+    `;
+    container.innerHTML += movieSummaryCard;
+  }
+
+  // Actor bio card
+  if (actorInfo) {
+    const actorCard = `
+      <div class="card actor-card">
+        <div class="actor-card-content">
+          <div class="flex items-start gap-4 mb-4">
+            <div class="text-5xl md:text-6xl">
+              <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="text-3xl md:text-4xl font-bold mb-2">${actorInfo.name}</h2>
+              ${actorInfo.date_of_birth ? `
+                <div class="text-sm opacity-90 mb-1">
+                  <i class="fas fa-birthday-cake"></i> Born: ${actorInfo.date_of_birth}
+                </div>
+              ` : ''}
+              ${actorInfo.place_of_birth ? `
+                <div class="text-sm opacity-90 mb-1">
+                  <i class="fas fa-map-marker-alt"></i> ${actorInfo.place_of_birth}
+                </div>
+              ` : ''}
+              ${actorInfo.gender ? `
+                <div class="text-sm opacity-90">
+                  <i class="fas fa-venus-mars"></i> ${actorInfo.gender}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          ${actorInfo.bio ? `
+            <div class="mb-4 p-4 rounded-lg" style="background:rgba(255,255,255,0.2)">
+              <div class="flex items-center gap-2 mb-2">
+                <i class="fas fa-info-circle text-white"></i>
+                <h3 class="font-bold text-white">Biography</h3>
+              </div>
+              <p class="text-sm text-white leading-relaxed opacity-90">${actorInfo.bio}</p>
+            </div>
+          ` : ''}
+
+          <div class="badge" style="background:rgba(255,255,255,0.2);color:white">
+            <i class="fas fa-film"></i> ${results.length} Movies Found
+          </div>
+        </div>
+      </div>
+    `;
+    container.innerHTML += actorCard;
+  }
+
+  // No results
+  if (!results.length) {
+    container.innerHTML += `
+      <div class="text-center py-12">
+        <div class="text-6xl mb-4 text-gray-300">
+          <i class="fas fa-inbox"></i>
+        </div>
+        <p class="text-gray-500 text-lg">No results found</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Award cards (if award query)
+  if (isAwardQuery) {
+    // Check if results are person-based (grouped by person with award_count)
+    if (results[0]?.person_name && results[0]?.award_count) {
+      // Person-based award results (e.g., "actors who got multiple awards")
+      results.forEach((person, index) => {
+        setTimeout(() => {
+          const card = createPersonAwardCard(person);
+          container.innerHTML += card;
+        }, index * 50);
+      });
+    } else if (results[0]?.movie_title && results[0]?.award_count) {
+      // Movie-based award results (e.g., "movies with awards and descriptions")
+      results.forEach((movie, index) => {
+        setTimeout(() => {
+          const card = createMovieAwardCard(movie);
+          container.innerHTML += card;
+        }, index * 50);
+      });
+    } else if (results[0]?.award_winner) {
+      // Individual award results
+      results.forEach((award, index) => {
+        setTimeout(() => {
+          const card = createAwardCard(award);
+          container.innerHTML += card;
+        }, index * 50);
+      });
+    } else {
+      // Fallback to movie cards
+      results.forEach((movie, index) => {
+        setTimeout(() => {
+          const card = createMovieCard(movie);
+          container.innerHTML += card;
+        }, index * 50);
+      });
+    }
+  } else {
+    // Movie cards (regular queries)
+    results.forEach((movie, index) => {
+      setTimeout(() => {
+        const card = createMovieCard(movie);
+        container.innerHTML += card;
+      }, index * 50);
+    });
+  }
+}
+
+function createMovieCard(movie) {
+  let html = `<div class="card">`;
+
+  // Title
+  html += `
+    <h3 class="text-2xl md:text-3xl font-bold mb-4 flex items-center gap-3" style="color:#4c1d95">
+      <i class="fas fa-film" style="color:#a855f7"></i>
+      ${movie.movie_title}
+    </h3>
+  `;
+
+  // Description (short summary from MongoDB)
+  if (movie.short_description || movie.description) {
+    const desc = movie.short_description || movie.description;
+    html += `
+      <div class="mb-4 p-4 rounded-lg" style="background:linear-gradient(135deg, rgba(167, 139, 250, 0.1), rgba(236, 72, 153, 0.1)); border-left: 4px solid #a855f7">
+        <p class="text-gray-700 text-sm md:text-base leading-relaxed" style="font-style:italic">
+          <i class="fas fa-quote-left" style="color:#a855f7;font-size:12px;margin-right:6px"></i>
+          ${desc}
+          <i class="fas fa-quote-right" style="color:#a855f7;font-size:12px;margin-left:6px"></i>
+        </p>
+      </div>
+    `;
+  }
+
+  // Role info (for role queries)
+  if (movie.role) {
+    html += `
+      <div class="badge mb-3" style="background:#c7d2fe;color:#3730a3;font-size:14px;padding:10px 18px">
+        <i class="fas fa-user-tag"></i>
+        <strong>${movie.role}</strong>
+        ${movie.role_type ? ` <span style="opacity:0.8">(${movie.role_type})</span>` : ''}
+      </div>
+    `;
+  }
+
+  // Actor role (for other queries)
+  if (movie.actor_role) {
+    html += `
+      <div class="badge mb-3" style="background:#c7d2fe;color:#3730a3;font-size:14px;padding:10px 18px">
+        <i class="fas fa-user-tag"></i>
+        <strong>${movie.actor_role.character_name}</strong>
+        ${movie.actor_role.role_type ? ` <span style="opacity:0.8">(${movie.actor_role.role_type})</span>` : ''}
+      </div>
+    `;
+  }
+
+  // Year and Genre badges
+  html += '<div class="flex flex-wrap gap-2 mb-4">';
+  if (movie.release_year) {
+    html += `<span class="badge" style="background:#dbeafe;color:#1e40af"><i class="fas fa-calendar"></i> ${movie.release_year}</span>`;
+  }
+  if (movie.genre) {
+    html += `<span class="badge" style="background:#fef3c7;color:#92400e"><i class="fas fa-tag"></i> ${movie.genre}</span>`;
+  }
+  html += '</div>';
+
+  // Director
+  if (movie.director) {
+    html += `
+      <div class="mb-3 flex items-center gap-2">
+        <i class="fas fa-user-tie" style="color:#6366f1"></i>
+        <span class="font-semibold">Director:</span>
+        <span>${movie.director}</span>
+      </div>
+    `;
+  }
+
+  // Locations
+  if (movie.locations && movie.locations.length) {
+    html += `
+      <div class="mb-3 flex items-start gap-2">
+        <i class="fas fa-map-marker-alt" style="color:#ef4444"></i>
+        <span class="font-semibold">Locations:</span>
+        <span>${movie.locations.join(', ')}</span>
+      </div>
+    `;
+  }
+
+  // Cast
+  if (movie.actors && movie.actors.length) {
+    html += `<div class="section-divider"></div>`;
+    html += `
+      <div class="mb-3">
+        <div class="font-semibold mb-3 flex items-center gap-2 text-lg">
+          <i class="fas fa-users" style="color:#10b981"></i>
+          Cast (${movie.actors.length})
+        </div>
+        <div class="flex flex-wrap gap-2">
+    `;
+    movie.actors.forEach(actor => {
+      html += `<span class="badge" style="background:#dcfce7;color:#16a34a">${actor}</span>`;
+    });
+    html += '</div></div>';
+  }
+
+  // Songs
+  if (movie.songs && movie.songs.length) {
+    html += `<div class="section-divider"></div>`;
+    html += `
+      <div class="mb-3">
+        <div class="font-semibold mb-3 flex items-center gap-2 text-lg">
+          <i class="fas fa-music" style="color:#ec4899"></i>
+          Soundtrack (${movie.songs.length})
+        </div>
+        <div class="space-y-2">
+    `;
+    movie.songs.forEach(song => {
+      const songTitle = typeof song === 'string' ? song : song.song_title;
+      html += `<div class="song-item">${songTitle}</div>`;
+    });
+    html += '</div></div>';
+  }
+
+  // Awards
+  if (movie.awards && movie.awards.length) {
+    html += `<div class="section-divider"></div>`;
+    html += `
+      <div>
+        <div class="font-semibold mb-3 flex items-center gap-2 text-lg">
+          <i class="fas fa-trophy" style="color:#fbbf24"></i>
+          Awards (${movie.awards.length})
+        </div>
+        <div class="space-y-3">
+    `;
+    movie.awards.forEach(award => {
+      html += `
+        <div class="p-4 rounded-xl" style="background:#fef3c7;border-left:4px solid #fbbf24">
+          <div class="font-bold text-amber-900">${award.award_name}</div>
+          <div class="text-sm text-amber-800 mt-1">
+            ${award.singer_name} - ${award.song_title} (${award.year_won})
+          </div>
+          ${award.category ? `<div class="text-xs text-amber-700 mt-1">${award.category}</div>` : ''}
+        </div>
+      `;
+    });
+    html += '</div></div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+function createMovieAwardCard(movie) {
+  let html = `
+    <div class="card" style="
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-left: 5px solid #f59e0b;
+      box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.1);
+      transition: all 0.3s ease;
+    " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 15px -3px rgba(245, 158, 11, 0.2)'"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px -1px rgba(245, 158, 11, 0.1)'">`;
+
+  // Header with movie title and award count
+  html += `
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #fbbf24, #f59e0b);">
+          <i class="fas fa-film text-white text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-2xl font-bold text-gray-800">${movie.movie_title}</h3>
+          <p class="text-sm text-gray-600">Won ${movie.award_count} ${movie.award_count === 1 ? 'award' : 'awards'}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 px-4 py-2 rounded-full" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-weight: bold;">
+        <i class="fas fa-trophy"></i>
+        <span>${movie.award_count}</span>
+      </div>
+    </div>
+  `;
+
+  // Display short description if available
+  if (movie.short_description) {
+    html += `
+      <div class="mb-4 p-4 rounded-lg" style="background: rgba(255, 255, 255, 0.7); border-left: 4px solid #3b82f6;">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas fa-info-circle text-blue-600"></i>
+          <h4 class="font-bold text-gray-800">Description</h4>
+        </div>
+        <p class="text-sm text-gray-700 leading-relaxed">${movie.short_description}</p>
+      </div>
+    `;
+  }
+
+  // Display long description if available
+  if (movie.long_description && !movie.short_description) {
+    html += `
+      <div class="mb-4 p-4 rounded-lg" style="background: rgba(255, 255, 255, 0.7); border-left: 4px solid #3b82f6;">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas fa-info-circle text-blue-600"></i>
+          <h4 class="font-bold text-gray-800">Description</h4>
+        </div>
+        <p class="text-sm text-gray-700 leading-relaxed">${movie.long_description}</p>
+      </div>
+    `;
+  }
+
+  // Display awards list
+  if (movie.awards && movie.awards.length > 0) {
+    html += `
+      <div class="mb-3">
+        <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+          <i class="fas fa-award text-yellow-600"></i>
+          Awards Won
+        </h4>
+        <div class="space-y-2">
+    `;
+
+    movie.awards.forEach((award, idx) => {
+      const colors = [
+        { bg: '#dbeafe', border: '#3b82f6', text: '#1e40af' },
+        { bg: '#fce7f3', border: '#ec4899', text: '#be185d' },
+        { bg: '#d1fae5', border: '#10b981', text: '#065f46' },
+        { bg: '#e0e7ff', border: '#667eea', text: '#4338ca' }
+      ];
+      const color = colors[idx % colors.length];
+
+      html += `
+        <div class="p-3 rounded-lg" style="background: ${color.bg}; border-left: 3px solid ${color.border};">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="font-bold" style="color: ${color.text};">${award.category || 'Award'}</div>
+              ${award.award_name ? `<div class="text-sm text-gray-600">${award.award_name}</div>` : ''}
+              ${award.winner ? `<div class="text-sm text-gray-600"><i class="fas fa-user"></i> ${award.winner}</div>` : ''}
+            </div>
+            ${award.year_won ? `<span class="px-2 py-1 rounded text-xs font-bold" style="background: rgba(255,255,255,0.7); color: ${color.text};">${award.year_won}</span>` : ''}
+          </div>
+        </div>
+      `;
+    });
+
+    html += `
+        </div>
+      </div>
+    `;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+function createPersonAwardCard(person) {
+  let html = `
+    <div class="card" style="
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      border: 2px solid #667eea;
+      box-shadow: 0 4px 6px -1px rgba(102, 126, 234, 0.1);
+      transition: all 0.3s ease;
+    " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 15px -3px rgba(102, 126, 234, 0.2)'"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px -1px rgba(102, 126, 234, 0.1)'">`;
+
+  // Header with person name and award count
+  html += `
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+          <i class="fas fa-user text-white text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-2xl font-bold text-gray-800">${person.person_name}</h3>
+          <p class="text-sm text-gray-600">Won ${person.award_count} ${person.award_count === 1 ? 'award' : 'awards'}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 px-4 py-2 rounded-full" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-weight: bold;">
+        <i class="fas fa-trophy"></i>
+        <span>${person.award_count}</span>
+      </div>
+    </div>
+  `;
+
+  // Display biography if available
+  if (person.biography) {
+    html += `
+      <div class="mb-4 p-4 rounded-lg" style="background: linear-gradient(135deg, rgba(167, 139, 250, 0.1), rgba(236, 72, 153, 0.1)); border-left: 4px solid #a855f7;">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fas fa-info-circle text-purple-600"></i>
+          <h4 class="font-bold text-gray-800">Biography</h4>
+        </div>
+        <p class="text-sm text-gray-700 leading-relaxed">${person.biography}</p>
+    `;
+
+    if (person.date_of_birth) {
+      html += `<p class="text-xs text-gray-500 mt-2"><i class="fas fa-calendar"></i> Born: ${person.date_of_birth}</p>`;
+    }
+    if (person.place_of_birth) {
+      html += `<p class="text-xs text-gray-500"><i class="fas fa-map-marker-alt"></i> ${person.place_of_birth}</p>`;
+    }
+
+    html += `</div>`;
+  }
+
+  // Display awards list
+  html += `
+    <div class="mb-3">
+      <h4 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+        <i class="fas fa-award text-yellow-600"></i>
+        Awards Won
+      </h4>
+      <div class="space-y-2">
+  `;
+
+  person.awards.forEach((award, idx) => {
+    const colors = [
+      { bg: '#fef3c7', border: '#f59e0b', text: '#92400e' },
+      { bg: '#dbeafe', border: '#3b82f6', text: '#1e40af' },
+      { bg: '#fce7f3', border: '#ec4899', text: '#be185d' },
+      { bg: '#d1fae5', border: '#10b981', text: '#065f46' }
+    ];
+    const color = colors[idx % colors.length];
+
+    html += `
+      <div class="p-3 rounded-lg" style="background: ${color.bg}; border-left: 3px solid ${color.border};">
+        <div class="flex items-start justify-between">
+          <div class="flex-1">
+            <div class="font-bold" style="color: ${color.text};">${award.category || 'Award'}</div>
+            ${award.award_name ? `<div class="text-sm text-gray-600">${award.award_name}</div>` : ''}
+            ${award.movie_title ? `<div class="text-sm text-gray-600"><i class="fas fa-film"></i> ${award.movie_title}</div>` : ''}
+            ${award.song_title ? `<div class="text-sm text-gray-600"><i class="fas fa-music"></i> ${award.song_title}</div>` : ''}
+          </div>
+          ${award.year_won ? `<span class="px-2 py-1 rounded text-xs font-bold" style="background: rgba(255,255,255,0.7); color: ${color.text};">${award.year_won}</span>` : ''}
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+      </div>
+    </div>
+  </div>`;
+
+  return html;
+}
+
+function createAwardCard(award) {
+  // Modern card with gradient and better visual hierarchy
+  let html = `
+    <div class="card" style="
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-left: 5px solid #f59e0b;
+      box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.1), 0 2px 4px -1px rgba(245, 158, 11, 0.06);
+      transition: all 0.3s ease;
+    " onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 15px -3px rgba(245, 158, 11, 0.2), 0 4px 6px -2px rgba(245, 158, 11, 0.1)'"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 6px -1px rgba(245, 158, 11, 0.1), 0 2px 4px -1px rgba(245, 158, 11, 0.06)'">`;
+
+  // Header with large trophy and winner name
+  html += `
+    <div class="flex items-start gap-4 mb-4 pb-4" style="border-bottom: 2px solid rgba(245, 158, 11, 0.2)">
+      <div class="text-5xl animate-bounce" style="color:#f59e0b; text-shadow: 2px 2px 4px rgba(0,0,0,0.1)">
+        <i class="fas fa-trophy"></i>
+      </div>
+      <div class="flex-1">
+        <h3 class="text-2xl md:text-3xl font-bold mb-2" style="color:#92400e; line-height: 1.2">
+          ${award.award_winner}
+        </h3>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full"
+             style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: white; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1)">
+          <i class="fas fa-award"></i>
+          <span>${award.award_category}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Award details with improved layout
+  html += '<div class="grid grid-cols-1 gap-3">';
+
+  if (award.award_name) {
+    html += `
+      <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(255, 255, 255, 0.7)">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)">
+          <i class="fas fa-certificate text-white text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <div class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Award</div>
+          <div class="text-base font-bold" style="color:#92400e">${award.award_name}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (award.movie_title) {
+    html += `
+      <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(255, 255, 255, 0.7)">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%)">
+          <i class="fas fa-film text-white text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <div class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Movie</div>
+          <div class="text-base font-bold" style="color:#7c3aed">${award.movie_title}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (award.song_title) {
+    html += `
+      <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(255, 255, 255, 0.7)">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%)">
+          <i class="fas fa-music text-white text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <div class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Song</div>
+          <div class="text-base font-bold" style="color:#db2777">${award.song_title}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (award.year_won) {
+    html += `
+      <div class="flex items-center gap-3 p-3 rounded-lg" style="background: rgba(255, 255, 255, 0.7)">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)">
+          <i class="fas fa-calendar text-white text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <div class="text-xs text-gray-600 font-semibold uppercase tracking-wide">Year</div>
+          <div class="text-base font-bold" style="color:#2563eb">${award.year_won}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += '</div>';
+  html += '</div>';
+
+  return html;
+}
+
+function showNotification(message, type = 'info') {
+  // Simple notification (you can enhance this)
+  alert(message);
+}
+
+// Auto-focus search input on load
+window.addEventListener('load', () => {
+  document.getElementById('query').focus();
+});
+</script>
+</body>
+</html>
